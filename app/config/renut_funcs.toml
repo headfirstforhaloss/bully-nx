@@ -1,58 +1,97 @@
-# katamari-nx: named functions and function boundaries of Beautiful Katamari (docs/katamari-notes.md, "Code generation").
 [functions]
-# First codegen (2026-10-30): three "target not in any function", each a function reached only by a tail jump from a
-# thunk, after its neighbour's blr / bctr and padding (tools/ppc_dis.py):
-#   0x825387E8 from 0x82538814 (`addi r3,r3,-4; b 0x825387E8`): `addi r11,r3,4; lwz r10,4(r11); addi r3,r10,1;
-#     stw r3,4(r11); blr` (an AddRef through an adjusted this).
-#   0x8266DEA0 from 0x82270930 (`b 0x8266DEA0`): `mr r11,r4; mr r4,r3; mr r3,r11; lwz r10,0(r11); lwz r11,136(r10);
-#     bctr` (a virtual call through the second argument's vtable, slot 34).
-#   0x82408488 from 0x823DD968 (`addi r3,r11,288; b 0x82408488`): a table lookup that tail-calls sub_824A3650.
-"0x825387E8" = { }
-"0x8266DEA0" = { }
-"0x82408488" = { }
-# Second codegen: three "Unresolved conditional branch". Each target is a `li r3,0; blr` tail that the scanner left
-# outside the function branching to it (0x822AC5C0's function ends at the blr before it; sub_82685530 is a registered
-# start that branches back to 0x82685528, its entry stub's tail). Declared as functions of their own, the branches
-# become conditional tail calls with the same effect (return 0). 0x82685520 (`cmplwi cr6,r4,0; bne cr6,0x82685530`,
-# then the tail) is the entry stub of the function the scanner started at 0x82685530: declared as one function over
-# the whole body (the generator emits no fall-through into a next function, and refuses overlapping declarations).
-"0x822AC5E8" = { end = 0x822AC5F0 }
-"0x82685520" = { end = 0x826855C8 }
-
-# katamari-nx (2026-10-30 evening, the register-diet codegen): split pieces that read non-volatile registers their
-# parent set up (tools/read_before_write.py on code generated WITH non_volatile_as_local, out/audit/gen2; the pieces
-# also listed in overrides.toml carry the mark there). Without it sub_824CF3F8 read a zeroed r31 and handed a wrong
-# frame to its __finally funclet: the boot crash of the first diet build.
-"0x824C97F0" = { share_registers = true }  # reads r30
-"0x824C9B80" = { share_registers = true }  # reads r30
-"0x827F91D4" = { share_registers = true }  # reads r31
-"0x828C74A8" = { share_registers = true }  # reads r24 r26 r27 r29
-"0x828C8DE8" = { share_registers = true }  # reads r30
-"0x828CC530" = { share_registers = true }  # reads r22
-"0x828D0AC8" = { share_registers = true }  # reads r29
-"0x828D27B0" = { share_registers = true }  # reads r30
-"0x828D2B28" = { share_registers = true }  # reads r17
-"0x828D6CA0" = { share_registers = true }  # reads r25
-"0x828D7780" = { share_registers = true }  # reads r15 r17 r27 r28 r29 r30
-"0x828E4F78" = { share_registers = true }  # reads r18 r19 r28
-"0x828ED618" = { share_registers = true }  # reads f26 f27 f28 f29 f30 r14 r22 r23 r26 r31
-"0x82904F58" = { share_registers = true }  # reads r22 r24
-"0x82912CF0" = { share_registers = true }  # reads r30
-"0x82917C90" = { share_registers = true }  # reads r26
-"0x8291A458" = { share_registers = true }  # reads r28 r29
-"0x82927520" = { share_registers = true }  # reads f31 r16 r17 r18 r23 r25 r28 r29
-"0x8292FC58" = { share_registers = true }  # reads r24 r25 r26
-"0x829304B8" = { share_registers = true }  # reads r25 r29
-"0x82939A30" = { share_registers = true }  # reads r28
-"0x8293C418" = { share_registers = true }  # reads r31
-"0x8293D220" = { share_registers = true }  # reads r22
-"0x829462A0" = { share_registers = true }  # reads r28 r30
-"0x829469A8" = { share_registers = true }  # reads r16 r22 r24 r25 r29
-"0x82949378" = { share_registers = true }  # reads r20 r28 r29 r30
-"0x82949DE8" = { share_registers = true }  # reads f31 r22 r23 r24 r25
-"0x82970030" = { share_registers = true }  # reads r28
-"0x829EC658" = { share_registers = true }  # reads v69 v72
-"0x829ECA00" = { share_registers = true }  # reads v69
-"0x829ECCC0" = { share_registers = true }  # reads v69 v72
-"0x829ECF28" = { share_registers = true }  # reads v69
-"0x829EE070" = { share_registers = true }  # reads v64 v65
+0x82885D20 = { name = "sub_82885D20" }  # alvo de b em 0x82886104
+0x82B6AB50 = { name = "sub_82B6AB50" }  # llamada indirecta en runtime (run1)
+0x82B857A8 = { name = "sub_82B857A8" }  # auto: llamada indirecta en runtime
+0x82B85A38 = { name = "sub_82B85A38" }  # auto: llamada indirecta en runtime
+0x82B85AC0 = { name = "sub_82B85AC0" }  # auto: llamada indirecta en runtime
+0x82B85F90 = { name = "sub_82B85F90" }  # auto: llamada indirecta en runtime
+0x82B86018 = { name = "sub_82B86018" }  # auto: llamada indirecta en runtime
+0x82B86268 = { name = "sub_82B86268" }  # auto: llamada indirecta en runtime
+0x82B86340 = { name = "sub_82B86340" }  # auto: llamada indirecta en runtime
+0x82B86378 = { name = "sub_82B86378" }  # auto: llamada indirecta en runtime
+0x82B86450 = { name = "sub_82B86450" }  # auto: llamada indirecta en runtime
+0x82B86520 = { name = "sub_82B86520" }  # auto: llamada indirecta en runtime
+0x82B866B0 = { name = "sub_82B866B0" }  # auto: llamada indirecta en runtime
+0x82B86C38 = { name = "sub_82B86C38" }  # auto: llamada indirecta en runtime
+0x82B86C50 = { name = "sub_82B86C50" }  # auto: llamada indirecta en runtime
+0x82B86D00 = { name = "sub_82B86D00" }  # auto: llamada indirecta en runtime
+0x82B87C08 = { name = "sub_82B87C08" }  # auto: llamada indirecta en runtime
+0x82B892A0 = { name = "sub_82B892A0" }  # auto: llamada indirecta en runtime
+0x82B89568 = { name = "sub_82B89568" }  # auto: llamada indirecta en runtime
+0x82B895A0 = { name = "sub_82B895A0" }  # auto: llamada indirecta en runtime
+0x82B89698 = { name = "sub_82B89698" }  # auto: llamada indirecta en runtime
+0x82B896B0 = { name = "sub_82B896B0" }  # auto: llamada indirecta en runtime
+0x82B896E8 = { name = "sub_82B896E8" }  # auto: llamada indirecta en runtime
+0x82B89720 = { name = "sub_82B89720" }  # auto: llamada indirecta en runtime
+0x8269AA10 = { name = "sub_8269AA10" }  # auto: llamada indirecta en runtime
+0x82775328 = { name = "sub_82775328" }  # auto: llamada indirecta en runtime
+0x82A70EE0 = { name = "sub_82A70EE0" }  # auto: llamada indirecta en runtime
+0x82876340 = { name = "sub_82876340" }  # auto: llamada indirecta en runtime
+0x8287E698 = { name = "sub_8287E698" }  # auto: llamada indirecta en runtime
+0x828860D8 = { name = "sub_828860D8" }  # auto: llamada indirecta en runtime
+0x823C09B8 = { name = "sub_823C09B8" }  # auto: llamada indirecta en runtime
+0x82879DB8 = { name = "sub_82879DB8" }  # manual: caida en audio
+0x8219B19C = { name = "sub_8219B19C" }  # find_missing_funcs.py: buraco de 28 bytes, referenciado por ponteiro
+0x821E0810 = { name = "sub_821E0810" }  # find_missing_funcs.py: buraco de 92 bytes, referenciado por ponteiro
+0x8220A860 = { name = "sub_8220A860" }  # find_missing_funcs.py: buraco de 8 bytes, referenciado por ponteiro
+0x8220D3C8 = { name = "sub_8220D3C8" }  # find_missing_funcs.py: buraco de 88 bytes, referenciado por ponteiro
+0x82214E68 = { name = "sub_82214E68" }  # find_missing_funcs.py: buraco de 16 bytes, referenciado por ponteiro
+0x82214EBC = { name = "sub_82214EBC" }  # find_missing_funcs.py: buraco de 20 bytes, referenciado por ponteiro
+0x822C10D8 = { name = "sub_822C10D8" }  # find_missing_funcs.py: buraco de 32 bytes, referenciado por ponteiro
+0x822C1BBC = { name = "sub_822C1BBC" }  # find_missing_funcs.py: buraco de 124 bytes, referenciado por ponteiro
+0x823504D0 = { name = "sub_823504D0" }  # find_missing_funcs.py: buraco de 216 bytes, referenciado por ponteiro
+0x82358950 = { name = "sub_82358950" }  # find_missing_funcs.py: buraco de 264 bytes, referenciado por ponteiro
+0x823C06C8 = { name = "sub_823C06C8" }  # find_missing_funcs.py: buraco de 16 bytes, referenciado por ponteiro
+0x823C27C8 = { name = "sub_823C27C8" }  # find_missing_funcs.py: buraco de 80 bytes, referenciado por ponteiro
+0x823C9F20 = { name = "sub_823C9F20" }  # find_missing_funcs.py: buraco de 16 bytes, referenciado por ponteiro
+0x823CC280 = { name = "sub_823CC280" }  # find_missing_funcs.py: buraco de 32 bytes, referenciado por ponteiro
+0x823D38F8 = { name = "sub_823D38F8" }  # find_missing_funcs.py: buraco de 40 bytes, referenciado por ponteiro
+0x823DAC18 = { name = "sub_823DAC18" }  # find_missing_funcs.py: buraco de 8 bytes, referenciado por ponteiro
+0x823E0B80 = { name = "sub_823E0B80" }  # find_missing_funcs.py: buraco de 24 bytes, referenciado por ponteiro
+0x823FE490 = { name = "sub_823FE490" }  # find_missing_funcs.py: buraco de 40 bytes, referenciado por ponteiro
+0x82410D88 = { name = "sub_82410D88" }  # find_missing_funcs.py: buraco de 88 bytes, referenciado por ponteiro
+0x82421088 = { name = "sub_82421088" }  # find_missing_funcs.py: buraco de 32 bytes, referenciado por ponteiro
+0x82452C90 = { name = "sub_82452C90" }  # find_missing_funcs.py: buraco de 24 bytes, referenciado por ponteiro
+0x82498E34 = { name = "sub_82498E34" }  # find_missing_funcs.py: buraco de 44 bytes, referenciado por ponteiro
+0x824A0768 = { name = "sub_824A0768" }  # find_missing_funcs.py: buraco de 24 bytes, referenciado por ponteiro
+0x824AF390 = { name = "sub_824AF390" }  # find_missing_funcs.py: buraco de 40 bytes, referenciado por ponteiro
+0x824F671C = { name = "sub_824F671C" }  # find_missing_funcs.py: buraco de 52 bytes, referenciado por ponteiro
+0x82528BD4 = { name = "sub_82528BD4" }  # find_missing_funcs.py: buraco de 52 bytes, referenciado por ponteiro
+0x825A9AA8 = { name = "sub_825A9AA8" }  # find_missing_funcs.py: buraco de 16 bytes, referenciado por ponteiro
+0x825AD520 = { name = "sub_825AD520" }  # find_missing_funcs.py: buraco de 56 bytes, referenciado por ponteiro
+0x825B18A8 = { name = "sub_825B18A8" }  # find_missing_funcs.py: buraco de 8 bytes, referenciado por ponteiro
+0x825B18C8 = { name = "sub_825B18C8" }  # find_missing_funcs.py: buraco de 8 bytes, referenciado por ponteiro
+0x825B18E8 = { name = "sub_825B18E8" }  # find_missing_funcs.py: buraco de 8 bytes, referenciado por ponteiro
+0x825B1A80 = { name = "sub_825B1A80" }  # find_missing_funcs.py: buraco de 320 bytes, referenciado por ponteiro
+0x825B8BC8 = { name = "sub_825B8BC8" }  # find_missing_funcs.py: buraco de 8 bytes, referenciado por ponteiro
+0x825CE0A0 = { name = "sub_825CE0A0" }  # find_missing_funcs.py: buraco de 80 bytes, referenciado por ponteiro
+0x825E5F74 = { name = "sub_825E5F74" }  # find_missing_funcs.py: buraco de 52 bytes, referenciado por ponteiro
+0x826E04A4 = { name = "sub_826E04A4" }  # find_missing_funcs.py: buraco de 28 bytes, referenciado por ponteiro
+0x8272DB9C = { name = "sub_8272DB9C" }  # find_missing_funcs.py: buraco de 44 bytes, referenciado por ponteiro
+0x8272F99C = { name = "sub_8272F99C" }  # find_missing_funcs.py: buraco de 52 bytes, referenciado por ponteiro
+0x82755DF0 = { name = "sub_82755DF0" }  # find_missing_funcs.py: buraco de 128 bytes, referenciado por ponteiro
+0x82759A3C = { name = "sub_82759A3C" }  # find_missing_funcs.py: buraco de 52 bytes, referenciado por ponteiro
+0x82760030 = { name = "sub_82760030" }  # find_missing_funcs.py: buraco de 24 bytes, referenciado por ponteiro
+0x827867B0 = { name = "sub_827867B0" }  # find_missing_funcs.py: buraco de 32 bytes, referenciado por ponteiro
+0x82789064 = { name = "sub_82789064" }  # find_missing_funcs.py: buraco de 52 bytes, referenciado por ponteiro
+0x8278CB50 = { name = "sub_8278CB50" }  # find_missing_funcs.py: buraco de 48 bytes, referenciado por ponteiro
+0x8279F87C = { name = "sub_8279F87C" }  # find_missing_funcs.py: buraco de 28 bytes, referenciado por ponteiro
+0x8285808C = { name = "sub_8285808C" }  # find_missing_funcs.py: buraco de 92 bytes, referenciado por ponteiro
+0x82879E00 = { name = "sub_82879E00" }  # find_missing_funcs.py: buraco de 28 bytes, referenciado por ponteiro
+0x8287DD68 = { name = "sub_8287DD68" }  # find_missing_funcs.py: buraco de 8 bytes, referenciado por ponteiro
+0x82883F10 = { name = "sub_82883F10" }  # find_missing_funcs.py: buraco de 24 bytes, referenciado por ponteiro
+0x82884E90 = { name = "sub_82884E90" }  # find_missing_funcs.py: buraco de 8 bytes, referenciado por ponteiro
+0x828860C8 = { name = "sub_828860C8" }  # find_missing_funcs.py: buraco de 16 bytes, referenciado por ponteiro
+0x828860E8 = { name = "sub_828860E8" }  # find_missing_funcs.py: buraco de 8 bytes, referenciado por ponteiro
+0x828860F8 = { name = "sub_828860F8" }  # find_missing_funcs.py: buraco de 8 bytes, referenciado por ponteiro
+0x8289F440 = { name = "sub_8289F440" }  # find_missing_funcs.py: buraco de 152 bytes, referenciado por ponteiro
+0x82946DD0 = { name = "sub_82946DD0" }  # find_missing_funcs.py: buraco de 8 bytes, referenciado por ponteiro
+0x82980E70 = { name = "sub_82980E70" }  # find_missing_funcs.py: buraco de 16 bytes, referenciado por ponteiro
+0x82981018 = { name = "sub_82981018" }  # find_missing_funcs.py: buraco de 160 bytes, referenciado por ponteiro
+0x829814B8 = { name = "sub_829814B8" }  # find_missing_funcs.py: buraco de 40 bytes, referenciado por ponteiro
+0x829DB228 = { name = "sub_829DB228" }  # find_missing_funcs.py: buraco de 8 bytes, referenciado por ponteiro
+0x82AEDD18 = { name = "sub_82AEDD18" }  # find_missing_funcs.py: buraco de 80 bytes, referenciado por ponteiro
+0x82B27D70 = { name = "sub_82B27D70" }  # find_missing_funcs.py: buraco de 16 bytes, referenciado por ponteiro
+0x82B5324C = { name = "sub_82B5324C" }  # find_missing_funcs.py: buraco de 164 bytes, referenciado por ponteiro
+0x82B57E40 = { name = "sub_82B57E40" }  # find_missing_funcs.py: buraco de 24 bytes, referenciado por ponteiro
+0x82B57EE8 = { name = "sub_82B57EE8" }  # find_missing_funcs.py: buraco de 8 bytes, referenciado por ponteiro
