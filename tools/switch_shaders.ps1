@@ -17,7 +17,7 @@
 param([switch]$NoCentroid, [switch]$Original)
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$py = "C:\Python314\python.exe"
+$py = "C:\Users\LAPTOP\AppData\Local\Programs\Python\Python312\python.exe"
 $exe = Join-Path $root "app\out\pc\xenos_recomp\build\XenosRecomp\XenosRecomp.exe"
 $common = Join-Path $root "app\thirdparty\reblue-XenosRecomp\XenosRecomp\shader_common.h"
 $dump = Join-Path $root "out\renut_shader_dump"

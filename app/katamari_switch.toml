@@ -17,6 +17,8 @@ katamari_dlc_unlock_packs = false
 
 # Face buttons by position, as on an Xbox pad (bottom = A). false = by letter.
 input_xbox_layout = false
+# false: el juego no toca las frecuencias de la consola (usa sys-clk / Horizon OC desde el overlay). true: pide el perfil oficial de GPU 460 MHz en portatil.
+banjo_gpu_boost = false
 
 # Single Joy-Cons are held sideways, one per player.
 input_joycon_sideways = true
