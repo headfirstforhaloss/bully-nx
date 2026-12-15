@@ -13,21 +13,48 @@
 #include <rex/stream.h>
 #include <rex/sys_counters.h>
 #include <rex/system/wait_registry.h>
+#include <rex/system/kernel_state.h>
 #include <rex/system/xsemaphore.h>
+#include <cstdio>
+#include <string>
+
+#ifdef REXSYS_ERROR
+#define BULLY_SEM_LOG(...) REXSYS_ERROR(__VA_ARGS__)
+#else
+#define BULLY_SEM_LOG(...) REXSYS_DEBUG(__VA_ARGS__)
+#endif
 
 namespace rex::system {
 
 XSemaphore::XSemaphore(KernelState* kernel_state) : XObject(kernel_state, kObjectType) {}
 
-XSemaphore::~XSemaphore() = default;
+XSemaphore::~XSemaphore() {
+  static int c = 0;
+  if (c++ < 80)
+    BULLY_SEM_LOG("[bully] XSemaphore destroyed {:08X}", handle());
+}
 
 bool XSemaphore::Initialize(int32_t initial_count, int32_t maximum_count) {
   assert_false(semaphore_);
 
   CreateNative(sizeof(X_KSEMAPHORE));
+  {  // bully-port: CreateNative leaves the guest header zeroed (type 0 = event), so the stale-stash check
+     // replaced every kernel-made semaphore with an event the first time the game passed its pointer.
+    auto guest_sem = guest_object<X_KSEMAPHORE>();
+    if (guest_sem) {
+      guest_sem->header.type = 5;  // SemaphoreObject
+      guest_sem->header.signal_state = static_cast<uint32_t>(initial_count);
+      guest_sem->limit = static_cast<uint32_t>(maximum_count);
+    }
+  }
 
   maximum_count_ = maximum_count;
   semaphore_ = rex::thread::Semaphore::Create(initial_count, maximum_count);
+  {
+    static int c = 0;
+    if (c++ < 80)
+      BULLY_SEM_LOG("[bully] XSemaphore created {:08X} count {} max {}", handle(), initial_count, maximum_count);
+  }
   return !!semaphore_;
 }
 
@@ -41,10 +68,47 @@ bool XSemaphore::InitializeNative(void* native_ptr, X_DISPATCH_HEADER* header) {
 }
 
 bool XSemaphore::ReleaseSemaphore(int32_t release_count, int32_t* out_previous_count) {
+  if (type() != kObjectType) {  // bully-port: the handle / header answered another kind of object
+    static bool bully_dumped = false;
+    if (!bully_dumped) {
+      bully_dumped = true;
+      std::string s;
+      for (uint32_t h = 0xF8000020u; h <= 0xF8000080u; h += 4) {
+        auto o = kernel_state()->object_table()->LookupObject<XObject>(h);
+        if (o) {
+          char b[32];
+          std::snprintf(b, sizeof b, " %X=%u", h & 0xFFFFu, static_cast<uint32_t>(o->type()));
+          s += b;
+        }
+      }
+      BULLY_SEM_LOG("[bully] table:{}", s);
+    }
+    static int bully_bad = 0;
+    if (bully_bad++ < 40) {
+#ifdef REXSYS_ERROR
+      REXSYS_ERROR("[bully] ReleaseSemaphore on {:08X} which is type {} (not a semaphore)", handle(), static_cast<uint32_t>(type()));
+#else
+      REXSYS_DEBUG("[bully] ReleaseSemaphore on {:08X} which is type {} (not a semaphore)", handle(), static_cast<uint32_t>(type()));
+#endif
+    }
+    if (out_previous_count)
+      *out_previous_count = 0;
+    return false;
+  }
   REX_SYS_CENSUS(rex::syscount::kCensusSemRelease, 1);
   int32_t previous_count = 0;
   // blur-nx (2026-11-14, rex/system/wait_registry.h): the stall dumps' record of this release.
   waitreg::NoteSignalOf(this, waitreg::kRelease);
+  if (!semaphore_) {  // bully-port: an XSemaphore with no native semaphore (the guest releases it anyway)
+#ifdef REXSYS_ERROR
+    REXSYS_ERROR("[bully] ReleaseSemaphore on XSemaphore {:08X} without a native semaphore (count {})", handle(), release_count);
+#else
+    REXSYS_DEBUG("[bully] ReleaseSemaphore on XSemaphore {:08X} without a native semaphore (count {})", handle(), release_count);
+#endif
+    if (out_previous_count)
+      *out_previous_count = 0;
+    return false;
+  }
   bool success = semaphore_->Release(release_count, &previous_count);
   if (out_previous_count) {
     *out_previous_count = previous_count;

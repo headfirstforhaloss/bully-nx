@@ -103,7 +103,7 @@ using namespace renut::gpu;
 // Kernel exports the device code uses.
 // katamari-nx: Beautiful Katamari's GetCurrentThreadId is sub_824C1C10 (`lwz r11,256(r13); lwz r3,332(r11); blr`,
 // N&B's rex_GetCurrentThreadId 0x8220F1E0 byte for byte).
-REX_IMPORT(__imp__sub_824C1C10, GuestGetCurrentThreadId, u32());
+REX_IMPORT(__imp__sub_828B4B78, GuestGetCurrentThreadId, u32());
 REX_IMPORT(__imp__RtlInitializeCriticalSection, RtlInitializeCriticalSection, void(u32));
 REX_IMPORT(__imp__KeQueryPerformanceFrequency, KeQueryPerformanceFrequency, u32());
 REX_IMPORT(__imp__KeGetCurrentProcessType, KeGetCurrentProcessType, u32());
@@ -173,7 +173,7 @@ constexpr u32 kDeviceOffsetCriticalSection1 = 14972;  // katamari-nx: 14972->149
 constexpr u32 kDeviceOffsetPerfFrequency = 21560;  // katamari-nx: 21588->21560
 constexpr u32 kDeviceOffsetTitleMinusOne = 21672;  // katamari-nx: 23380->21672
 // Import slot holding the address of the kernel's VdGlobalDevice variable.
-constexpr u32 kVdGlobalDeviceImportSlot = 0x82002E30;  /* bully-nx: was 0x82000750 */  // katamari-nx: 0x820007F8->0x82000750
+constexpr u32 kVdGlobalDeviceImportSlot = 0x8200087C;  /* bully-nx: was 0x82000750 */  // katamari-nx: 0x820007F8->0x82000750
 // The device's gamma (+0x3A84 here: red, green, blue, 256 words each) for the display to pick up (StoreGamma; the
 // Swap hook hands it to Video::NoteGameGamma). dmc_devil-nx (527367bb): named once for both (its remap changed the
 // two by hand; this was defined after the Swap hook, which used the literal).
@@ -739,7 +739,23 @@ void NoteFenceCaller(u32 type, u32 fence, double ms) {
 // progress dumps the GPU's registers and traps.
 u32 BlockOnFence_hook(u32 device_va, u32 fence, u32 type, u32 /*no_kick*/) {
   banjo::renut_gpu::CountFenceQuery();  // banjo-nx (package 27c): the stream checks' design
+  if ((device_va >> 28) != 0xA) {
+    static std::atomic<u32> bully_m{0};
+    if (bully_m.fetch_add(1) < 40)
+      RGPU_ERROR("[bully] BAD device {:08X} fence={:08X} type={} slot={:08X}", device_va, fence, type, LoadGuestU32(kVdGlobalDeviceImportSlot));
+    return 0;
+  }
   auto *bytes = GuestPtr<u8>(device_va);
+  {
+    static std::atomic<u32> bully_n{0};
+    const bool dev_ok = (device_va >> 28) == 0xA;
+    const u32 cmp = (dev_ok && bytes) ? u32(*reinterpret_cast<const be_u32 *>(bytes + kDeviceOffsetFenceCompletion)) : 0u;
+    if (!dev_ok || (cmp >> 28) != 0xA) {
+      if (bully_n.fetch_add(1) < 40)
+        RGPU_ERROR("[bully] BAD BlockOnFence dev={:08X} fence={:08X} type={} compl={:08X}", device_va, fence, type, cmp);
+      return 0;
+    }
+  }
   if (!bytes || !FencePending(bytes, fence))
     return 0;
   // Devices with immediate fences (the command buffer recorders) complete

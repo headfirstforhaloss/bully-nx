@@ -657,8 +657,8 @@ void D3DDevice_SetPixelShader_hook(u32 device, u32 shader) {
 BANJO_RENUT_HOOK(sub_828E2CE8, D3DDevice_DrawVertices_hook);  // D3DDevice_DrawVertices  // katamari-nx: N&B sub_821FB880, signature 0.90 (next 0.77)  // bully-nx: XDK 2.0.6534 signature
 BANJO_RENUT_HOOK(sub_828E30D0, D3DDevice_DrawIndexedVertices_hook);  // D3DDevice_DrawIndexedVertices  // katamari-nx: N&B sub_8263F358, signature 0.87 (next 0.78)  // bully-nx: XDK 2.0.6534 signature
 BANJO_RENUT_UNHOOKED_HOOK(sub_821FF958, D3DDevice_DrawIndexedTessellatedVertices_hook);  // D3DDevice_DrawIndexedTessellatedVertices  // katamari-nx: N&B sub_821FF958, signature 0.86 (next 0.65)  // bully-nx: not hooked (name not in the Bully table)
-BANJO_RENUT_UNHOOKED_HOOK(sub_821FD698, D3DDevice_DrawVerticesUP_hook);  // D3DDevice_DrawVerticesUP  // katamari-nx: N&B sub_821FD698, D3DDevice_DrawVerticesUP: BeginVertices-style reserve, reads VerticesRingEnd +13428 (N&B +13444) and the flags +10940; sig 0.69/0.55  // bully-nx: not hooked (not found in this image)
-BANJO_RENUT_UNHOOKED_HOOK(sub_8263F2B8, D3DDevice_DrawIndexedVerticesUP_hook);  // D3DDevice_DrawIndexedVerticesUP  // katamari-nx: not hooked (D3DDevice_DrawIndexedVerticesUP: no counterpart found (sig 0.32))  // bully-nx: not hooked (name not in the Bully table)
+BANJO_RENUT_HOOK(sub_828E3528, D3DDevice_DrawVerticesUP_hook);  // D3DDevice_DrawVerticesUP  // katamari-nx: N&B sub_821FD698, D3DDevice_DrawVerticesUP: BeginVertices-style reserve, reads VerticesRingEnd +13428 (N&B +13444) and the flags +10940; sig 0.69/0.55  // bully-nx: not hooked (not found in this image)
+BANJO_RENUT_HOOK(sub_828E39A0, D3DDevice_DrawIndexedVerticesUP_hook);  // D3DDevice_DrawIndexedVerticesUP  // katamari-nx: not hooked (D3DDevice_DrawIndexedVerticesUP: no counterpart found (sig 0.32))  // bully-nx: not hooked (name not in the Bully table)
 BANJO_RENUT_HOOK(sub_828E2308, D3DDevice_BeginVertices_hook);  // D3DDevice_BeginVertices  // katamari-nx: N&B sub_821FBD30, signature 0.87 (next 0.70)  // bully-nx: XDK 2.0.6534 signature
 // asura-nx: HRESULT D3DDevice_BeginIndexedVertices(D3DDevice*, D3DPRIMITIVETYPE, INT BaseVertexIndex, UINT NumVertices,
 //     UINT IndexCount, D3DFORMAT IndexDataFormat, UINT VertexStreamZeroStride, void **ppIndexData, void **ppVertexData):
@@ -673,7 +673,7 @@ REXCVAR_DEFINE_BOOL(deadpool_begin_indexed_record, true, "Banjo/Enhancements",
                     "a command buffer goes into that buffer, as BeginVertices' does. false: queued at once, as "
                     "asura-nx's form (and the console never) does")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
-BANJO_RENUT_UNHOOKED_HOOK_RAW(sub_BeginIndexedVertices) {
+BANJO_RENUT_HOOK_RAW(sub_828E27A8) {
   const u32 device = ctx.r3.u32;
   const u32 primitive = ctx.r4.u32;
   const i32 base_vertex = i32(ctx.r5.u32);

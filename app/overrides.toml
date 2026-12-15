@@ -2,3 +2,19 @@
 indirect_calls = []
 
 [functions]
+# bully-nx: code pointers built in code (lis + addi), found by tools/built_ptr_scan.py; each starts and ends cleanly
+# (tools/ppc_dis.py), reads no register undefined at entry, and its pointer is stored or passed as a callback.
+"0x82664408" = { }  # 7 instr, arg shift then b 0x826639A0; built at 0x82661FB8, stored in a table
+"0x82969888" = { }  # 6 instr, clears two fields, blr; built at 0x829698BC (vtable-like constants)
+"0x829814F0" = { }  # vcall thunk (slot 632), built at 0x8298A8D4, passed to 0x8298A520
+"0x82981500" = { }  # vcall thunk (slot 620), built at 0x8298B16C
+"0x82981510" = { }  # vcall thunk (slot 636), built at 0x8298AB84
+"0x82981520" = { }  # vcall thunk (slot 608), built at 0x8298AF9C
+"0x82981530" = { }  # vcall thunk (slot 624), built at 0x8298A75C
+"0x82981540" = { }  # vcall thunk, built at 0x8298ABD4
+"0x82981550" = { }  # vcall thunk, built at 0x8298A9B4
+"0x82981560" = { }  # vcall thunk, built at 0x8298A7AC
+"0x82981570" = { }  # vcall thunk (slot 644), built at 0x8298AC24
+"0x82A1BE38" = { }  # VMX128 code, ends in b 0x82A1BC68; built at 0x82A1CA44
+"0x82A1BE48" = { }  # VMX128 code; built at 0x82A1CA50
+"0x82B89738" = { }  # releases a global object (lwarx decrement); built at 0x82B66D3C

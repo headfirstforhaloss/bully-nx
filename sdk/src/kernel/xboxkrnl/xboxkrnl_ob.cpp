@@ -164,9 +164,29 @@ u32 ObDereferenceObject_entry(u32 native_ptr) {
   auto object = XObject::GetNativeObject<XObject>(
       REX_KERNEL_STATE(), REX_KERNEL_MEMORY()->TranslateVirtual(native_ptr));
   if (object) {
+    {
+      static int bully_d = 0;
+      if (object->type() == XObject::Type::Semaphore && bully_d++ < 60)
+        REXKRNL_WARN("[bully] ObDereferenceObject on semaphore {:08X} ptr {:08X}", (uint32_t)object->handle(), (uint32_t)native_ptr);
+    }
     object->ReleaseHandle();
   }
 
+  return 0;
+}
+
+// bully-port: ObReferenceObject was a stub, so the game's later ObDereferenceObject (ReleaseHandle) dropped a handle
+// it never retained (worker semaphores freed, their numbers reused by events).
+u32 ObReferenceObject_entry(u32 native_ptr) {
+  REXKRNL_IMPORT_TRACE("ObReferenceObject", "ptr={:#x}", (uint32_t)native_ptr);
+  if (!native_ptr || native_ptr == 0xDEADF00D) {
+    return 0;
+  }
+  auto object = XObject::GetNativeObject<XObject>(
+      REX_KERNEL_STATE(), REX_KERNEL_MEMORY()->TranslateVirtual(native_ptr));
+  if (object) {
+    object->RetainHandle();
+  }
   return 0;
 }
 
@@ -221,6 +241,12 @@ u32 NtDuplicateObject_entry(u32 handle, mapped_u32 new_handle_ptr, u32 options) 
 
 u32 NtClose_entry(u32 handle) {
   REXKRNL_IMPORT_TRACE("NtClose", "handle={:#x}", (uint32_t)handle);
+  {
+    auto bully_o = REX_KERNEL_OBJECTS()->LookupObject<XObject>(handle);
+    static int bully_c = 0;
+    if (bully_o && bully_o->type() == XObject::Type::Semaphore && bully_c++ < 60)
+      REXKRNL_WARN("[bully] NtClose on semaphore {:08X}", (uint32_t)handle);
+  }
   auto result = REX_KERNEL_OBJECTS()->ReleaseHandle(handle);
   REXKRNL_IMPORT_RESULT("NtClose", "{:#x}", result);
   return result;
@@ -262,7 +288,7 @@ REX_EXPORT_STUB(__imp__ObInsertObject);
 REX_EXPORT_STUB(__imp__ObIsTitleObject);
 REX_EXPORT_STUB(__imp__ObLookupAnyThreadByThreadId);
 REX_EXPORT_STUB(__imp__ObMakeTemporaryObject);
-REX_EXPORT_STUB(__imp__ObReferenceObject);
+REX_EXPORT(__imp__ObReferenceObject, rex::kernel::xboxkrnl::ObReferenceObject_entry)
 REX_EXPORT_STUB(__imp__ObTranslateSymbolicLink);
 REX_EXPORT_STUB(__imp__NtCreateDirectoryObject);
 REX_EXPORT_STUB(__imp__NtCreateSymbolicLinkObject);

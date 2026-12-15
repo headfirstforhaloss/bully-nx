@@ -33,8 +33,8 @@ fp_moves_modeless = true
 # the buffer at r3 (`stfd f14,0(r3)` ... `std r13,152(r3)`), after a check of a hook word (`lwz r0,-11412(r4);
 # bnectr`); longjmp 0x827EB3B0 reloads them from the buffer (`mr r7,r3` ... `lfd f14,0(r7)`). 4+ setjmp callers,
 # about 20 longjmp callers (0x828AD3C8 ... 0x829A52C4).
-# TODO bully (Katamari value, wrong here): setjmp_address = 0x827EB5D0
-# TODO bully (Katamari value, wrong here): longjmp_address = 0x827EB3B0
+setjmp_address = 0x828A3A90
+longjmp_address = 0x828A3770
 
 project_name = "renut"
 file_path = "assets/default.xex"

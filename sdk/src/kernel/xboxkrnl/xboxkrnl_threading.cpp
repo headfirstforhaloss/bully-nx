@@ -786,6 +786,11 @@ u32 NtClearEvent_entry(u32 handle) {
 
 // https://msdn.microsoft.com/en-us/library/windows/hardware/ff552150(v=vs.85).aspx
 void KeInitializeSemaphore_entry(ppc_ptr_t<X_KSEMAPHORE> semaphore_ptr, u32 count, u32 limit) {
+  {  // bully-port
+    static int bully_i = 0;
+    if (bully_i++ < 30)
+      REXKRNL_WARN("[bully] KeInitializeSemaphore ptr {:08X} count {} limit {}", (uint32_t)semaphore_ptr.guest_address(), (uint32_t)count, (uint32_t)limit);
+  }
   semaphore_ptr->header.type = 5;  // SemaphoreObject
   semaphore_ptr->header.signal_state = (uint32_t)count;
   semaphore_ptr->limit = (uint32_t)limit;
@@ -809,6 +814,14 @@ uint32_t xeKeReleaseSemaphore(X_KSEMAPHORE* semaphore_ptr, uint32_t increment, u
   // TODO(benvanik): increment thread priority?
   // TODO(benvanik): wait?
 
+  if (sem->type() != XObject::Type::Semaphore) {  // bully-port
+    static int bully_k = 0;
+    if (bully_k++ < 20)
+      REXKRNL_WARN("[bully] KeReleaseSemaphore: ptr gave type {} handle {:08X}; header type {} state {} limit {} flink {:08X} blink {:08X}",
+                   (uint32_t)sem->type(), (uint32_t)sem->handle(), (uint32_t)semaphore_ptr->header.type,
+                   (uint32_t)semaphore_ptr->header.signal_state, (uint32_t)semaphore_ptr->limit,
+                   (uint32_t)semaphore_ptr->header.wait_list_flink, (uint32_t)semaphore_ptr->header.wait_list_blink);
+  }
   int32_t previous_count = 0;
   [[maybe_unused]] bool success =
       sem->ReleaseSemaphore(static_cast<int32_t>(adjustment), &previous_count);
@@ -817,6 +830,11 @@ uint32_t xeKeReleaseSemaphore(X_KSEMAPHORE* semaphore_ptr, uint32_t increment, u
 
 u32 KeReleaseSemaphore_entry(ppc_ptr_t<X_KSEMAPHORE> semaphore_ptr, u32 increment, u32 adjustment,
                              u32 wait) {
+  if ((uint32_t)semaphore_ptr->header.type != 5) {  // bully-port
+    static int bully_r = 0;
+    if (bully_r++ < 20)
+      REXKRNL_WARN("[bully] KeReleaseSemaphore ptr {:08X} header type {}", (uint32_t)semaphore_ptr.guest_address(), (uint32_t)semaphore_ptr->header.type);
+  }
   return xeKeReleaseSemaphore(semaphore_ptr, increment, adjustment, wait);
 }
 
@@ -863,6 +881,11 @@ u32 NtReleaseSemaphore_entry(u32 sem_handle, u32 release_count, mapped_u32 previ
   int32_t previous_count = 0;
 
   auto sem = REX_KERNEL_OBJECTS()->LookupObject<XSemaphore>(sem_handle);
+  if (sem && sem->type() != XObject::Type::Semaphore) {  // bully-port
+    static int bully_n = 0;
+    if (bully_n++ < 20)
+      REXKRNL_WARN("[bully] NtReleaseSemaphore: handle {:08X} is type {}", (uint32_t)sem_handle, (uint32_t)sem->type());
+  }
   if (sem) {
     if (wait_census::On())  // prototype-nx (2026-12-06)
       wait_census::Add(wait_census::g_signals, sem.get(), 0);

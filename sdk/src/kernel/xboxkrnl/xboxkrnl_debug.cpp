@@ -123,6 +123,9 @@ void HandleCppException(ppc_ptr_t<X_EXCEPTION_RECORD> record) {
   assert_true(record->number_parameters == 3);
   assert_true(record->exception_information[0] == 0x19930520);
 
+  REXKRNL_WARN("[bully] guest C++ exception: params {} info {:08X} {:08X} {:08X}", (uint32_t)record->number_parameters,
+               (uint32_t)record->exception_information[0], (uint32_t)record->exception_information[1],
+               (uint32_t)record->exception_information[2]);  // bully-port
   auto thrown_ptr = record->exception_information[1];
   auto thrown = REX_KERNEL_MEMORY()->TranslateVirtual(thrown_ptr);
   auto vftable_ptr = *reinterpret_cast<rex::be<uint32_t>*>(thrown);
@@ -149,12 +152,19 @@ void RtlRaiseException_entry(ppc_ptr_t<X_EXCEPTION_RECORD> record) {
 
   // TODO(benvanik): unwinding.
   // This is going to suck.
-  rex::debug::Break();
+  {  // bully-port: log the game's own exception and carry on instead of a hard int 3
+    static int bully_x = 0;
+    if (bully_x++ < 40)
+      REXKRNL_WARN("[bully] RtlRaiseException code {:08X} flags {:08X} params {} info0 {:08X} at {:08X}", (uint32_t)record->code,
+                   (uint32_t)record->exception_flags, (uint32_t)record->number_parameters,
+                   (uint32_t)record->exception_information[0], (uint32_t)record->exception_address);
+  }
 }
 
 void KeBugCheckEx_entry(u32 code, u32 param1, u32 param2, u32 param3, u32 param4) {
   REXKRNL_DEBUG("*** STOP: 0x{:08X} (0x{:08X}, 0x{:08X}, 0x{:08X}, 0x{:08X})", code, param1, param2,
                 param3, param4);
+  REXKRNL_WARN("[bully] KeBugCheckEx code {:08X} params {:08X} {:08X} {:08X} {:08X}", code, param1, param2, param3, param4);  // bully-port
   fflush(stdout);
   rex::debug::Break();
   assert_always();
