@@ -16,7 +16,7 @@ user_language = 1
 katamari_dlc_unlock_packs = false
 
 # Face buttons by position, as on an Xbox pad (bottom = A). false = by letter.
-input_xbox_layout = true
+input_xbox_layout = false
 
 # Single Joy-Cons are held sideways, one per player.
 input_joycon_sideways = true

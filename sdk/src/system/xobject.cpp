@@ -308,11 +308,13 @@ X_STATUS XObject::Wait(uint32_t wait_reason, uint32_t processor_mode, uint32_t a
                             guest_object_ptr_ ? memory()->TranslateVirtual<const uint8_t*>(guest_object_ptr_) : nullptr,
                             self ? self->guest_object() : 0u);
   }
+  const auto bully_t0 = std::chrono::steady_clock::now();  // bully-port
   auto result = [&] {
     const GuestWaitRelease release(timeout_ms.count() != 0);  // port 472
     return rex::thread::Wait(wait_handle, alertable ? true : false, timeout_ms);
   }();
   waitreg::End();
+  { const auto bully_ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - bully_t0).count(); if (timeout_ms.count() != 0 && bully_ms >= 25 && bully_ms < 1500) REXSYS_WARN("[bully] SLOW WAIT {} ms, object type {}, handle {:08X}", bully_ms, uint32_t(type_), handles_.empty() ? 0u : uint32_t(handles_[0])); }  // bully-port
   XThread::CheckTitleTermination();
   // blur-nx (2026-11-13, #57 / #34's census, PC): polls, and their timeouts.
   const bool poll = timeout_ms.count() == 0;

@@ -166,6 +166,7 @@ void KeBugCheckEx_entry(u32 code, u32 param1, u32 param2, u32 param3, u32 param4
                 param3, param4);
   REXKRNL_WARN("[bully] KeBugCheckEx code {:08X} params {:08X} {:08X} {:08X} {:08X}", code, param1, param2, param3, param4);  // bully-port
   fflush(stdout);
+  if (code == 0xF5) { static int bully_n = 0; if (bully_n++ < 20) REXKRNL_WARN("[bully] ignoring KeBugCheck 0xF5 (D3D state validation), continuing"); return; }  // bully-port
   rex::debug::Break();
   assert_always();
 }
