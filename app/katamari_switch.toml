@@ -7,6 +7,8 @@ msaa_level = 4
 
 # Frame rate cap: "Off" (the game's own, uncapped as on the Xbox 360) or "30".
 frame_cap = "Off"
+masseffect_io_windows_max = 1024
+masseffect_io_window_kb = 64
 
 # Language: 1 = English, 2 = Japanese.
 user_language = 1
