@@ -46,7 +46,7 @@ differ in how much they tolerate; use values your own console is stable at.
 
 ## In-game menu
 
-A settings menu is built in. Hold **A+B+X+Y+L+R** together to open it, and press **+** to close it. The buttons that
+A settings menu is built in. both sticks pressed together to open it, repeat process to close it. The buttons that
 open it can be changed from the menu itself (the "menu buttons" row) or with `input_menu_combo` in `bully.toml`:
 `A+B+X+Y+L+R` (default), `L+R+MINUS`, `L+R+PLUS`, `ZL+ZR+MINUS` or `LSTICK+RSTICK` (both sticks pressed; this is what
 the author uses). Changes are saved to `bully.toml` next to the NRO.
