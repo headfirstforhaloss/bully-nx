@@ -32,6 +32,36 @@ Known issues:
   single cause to fix. Lowering MSAA, the GPU clock or the frame cap does not change it.
 - Not every area has been played through.
 
+## Clock speeds
+
+The game is limited by the CPU, so clocks matter. The author tested with
+Horizon OC at:
+
+| | MHz |
+| --- | --- |
+| CPU | 1963 |
+| GPU | 768 |
+| Memory | 1600 |
+
+These are the values it was tested at, not a measured minimum. Overclocking is done at your own risk, and consoles
+differ in how much they tolerate; use values your own console is stable at.
+
+## In-game menu
+
+A settings menu is built in. Hold **A+B+X+Y+L+R** together to open it, and press **+** to close it. The buttons that
+open it can be changed from the menu itself (the "menu buttons" row) or with `input_menu_combo` in `bully.toml`:
+`A+B+X+Y+L+R` (default), `L+R+MINUS`, `L+R+PLUS`, `ZL+ZR+MINUS` or `LSTICK+RSTICK` (both sticks pressed; this is what
+the author uses). Changes are saved to `bully.toml` next to the NRO.
+
+It offers, among others: language, frame rate cap, handheld and docked resolution, dynamic resolution, anti-aliasing
+(MSAA, SMAA), upscale filter, button layout, Joy-Con sideways options, and the menu's own colour, font and opacity.
+Which rows appear depends on the build, and not every option has been tested with Bully.
+
+**Language.** The menu's text is available in twelve languages: English, French, German, Italian, Spanish, Polish,
+Russian, Portuguese, Japanese, Korean, Chinese (Simplified) and Chinese (Traditional). The language row also has
+"System", which follows the console. The game's own text and subtitles use that language only if the game itself
+includes it; otherwise they fall back to English. A restart may be needed for the game's text to change.
+
 ## What you need
 
 - A Nintendo Switch running custom firmware that can launch homebrew (`.nro` files). This project does not explain how
