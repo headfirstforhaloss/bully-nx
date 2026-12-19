@@ -1,4 +1,4 @@
-<h1 align=center>bully-nx</h1>
+<h1 align=center>Bully360Recomp</h1>
 
 <p align=center>An unofficial port of <b>Bully: Scholarship Edition</b> (Xbox 360) to the Nintendo Switch, built on the Renut renderer.</p>
 
