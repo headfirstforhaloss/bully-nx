@@ -3,9 +3,7 @@
 <p align=center>An unofficial port of <b>Bully: Scholarship Edition</b> (Xbox 360) to the Nintendo Switch, built on the Renut renderer.</p>
 
 > [!IMPORTANT]
-> This repository contains **no game files, no game executable and no code generated from the game**. You need your own
-> legally obtained copy of the game (for example, a dump of a disc you own) to build or run anything. Pirated copies are
-> not supported. This project is not affiliated with, endorsed by or connected to Rockstar Games, Take-Two Interactive
+This project is not affiliated with, endorsed by or connected to Rockstar Games, Take-Two Interactive
 > or Nintendo.
 
 ## What it is
